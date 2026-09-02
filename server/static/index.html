@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vision Beyond Sight — Plataforma Asistiva de Movilidad</title>
+  <link rel="stylesheet" href="/static/style.css?v=2.4">
+</head>
+<body>
+
+  <!-- Encabezado Institucional -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div id="btnOpenLogoModal" class="logo-container" title="Haga clic para cambiar o personalizar el logotipo">
+        <div id="currentLogoContent">
+          <!-- Logotipo Asistivo por defecto: Vector SVG de Sensor Espacial y Movilidad -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
+            <path d="M7 21v-4a5 5 0 0 1 10 0v4"></path>
+            <path d="M18 15l3 6"></path>
+            <path d="M6 15l-3 6"></path>
+          </svg>
+        </div>
+        <div class="logo-change-badge">EDITAR</div>
+      </div>
+
+      <div class="brand-titles">
+        <h1 class="brand-title">
+          <span class="title-primary">Vision</span>
+          <span class="title-accent">Beyond Sight</span>
+          <span class="version-tag">PROYECTO ASISTIVO</span>
+        </h1>
+        <div class="brand-subtitle">
+          <span class="sub-indicator"></span>
+          <span class="sub-highlight">ORIENTACIÓN ESPACIAL</span> & TELEMETRÍA PARA MOVILIDAD SEGURA
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div id="connBadge" class="status-badge disconnected">
+        <span class="status-indicator-dot"></span>
+        <span id="connStatusText">DESCONECTADO</span>
+      </div>
+
+      <select id="portSelect" class="form-control" title="Seleccionar Puerto de Comunicación">
+        <option value="">Detectando puertos...</option>
+      </select>
+
+      <select id="baudSelect" class="form-control" title="Tasa de Transmisión">
+        <option value="115200">115200 bps (USB Serial)</option>
+        <option value="9600">9600 bps (Bluetooth HC-06)</option>
+      </select>
+
+      <button id="btnConnect" class="btn btn-primary">Conectar</button>
+      <button id="btnSimToggle" class="btn btn-outline">Modo Demostración</button>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="app-layout">
+
+    <!-- Panel Izquierdo: Cobertura Espacial -->
+    <section class="app-card">
+      <div class="card-header-bar">
+        <div class="card-heading">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a10 10 0 0 1 10 10"></path>
+            <path d="M12 12L19 5"></path>
+          </svg>
+          Mapeo de Cobertura Espacial & Detección de Obstáculos
+        </div>
+
+        <div class="range-switchers">
+          <span class="range-label">Escala:</span>
+          <button class="range-btn" data-range="50">50 cm</button>
+          <button class="range-btn" data-range="100">100 cm</button>
+          <button class="range-btn active" data-range="150">150 cm</button>
+          <button class="range-btn" data-range="200">200 cm</button>
+        </div>
+      </div>
+
+      <div class="spatial-map-container">
+        <div class="map-sub-header">
+          <div id="radarModeBadge" class="mode-pill mode-vigilancia">
+            <span class="mode-dot"></span>
+            <span id="radarModeText">MODO: VIGILANCIA FRONTAL FIJA</span>
+          </div>
+          <div class="compass-quick-readout">
+            <span class="compass-lbl">Rumbo:</span>
+            <span id="lblCompassHeading" class="compass-val">0.0°</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="radarCanvas" width="600" height="600"></canvas>
+        </div>
+
+        <div class="spatial-footer-bar">
+          <div class="telemetry-cell">
+            <span class="cell-title">Orientación Bastón (Yaw)</span>
+            <span id="lblYawVal" class="cell-value">0.0°</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="cell-title">Exploración Angular</span>
+            <span id="lblServoVal" class="cell-value" style="color: var(--color-success);">90° (Frente)</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="cell-title">Distancia Obstáculo</span>
+            <span id="lblDistVal" class="cell-value">-- cm</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Derecho: Seguridad, Postura y Operación -->
+    <div class="side-panels">
+
+      <!-- Seguridad y Prevención de Caídas -->
+      <section class="app-card">
+        <div class="card-header-bar">
+          <div class="card-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            Monitoreo de Seguridad & Caídas
+          </div>
+        </div>
+
+        <div class="safety-status-grid">
+          <div id="cardCaida" class="status-card">
+            <span class="status-label">Postura / Caída</span>
+            <span id="valCaida" class="status-value" style="color: var(--color-success);">Normal</span>
+          </div>
+
+          <div id="cardDesnivel" class="status-card">
+            <span class="status-label">Control de Desnivel</span>
+            <span id="valDesnivel" class="status-value" style="color: var(--color-success);">Superficie Plana</span>
+          </div>
+
+          <div id="cardSuelo" class="status-card">
+            <span class="status-label">Distancia Suelo / Ref</span>
+            <span id="valSuelo" class="status-value" style="font-family: var(--font-mono); font-size: 0.95rem;">35.0 / 35.0 cm</span>
+          </div>
+
+          <div id="cardMute" class="status-card">
+            <span class="status-label">Aviso Sonoro (Buzzer)</span>
+            <span id="valMute" class="status-value" style="color: var(--color-primary-light);">Habilitado</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Postura y Estabilidad Biomecánica -->
+      <section class="app-card">
+        <div class="card-header-bar">
+          <div class="card-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="2" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <circle cx="12" cy="12" r="8"></circle>
+            </svg>
+            Inclinación y Postura de Marcha
+          </div>
+        </div>
+
+        <div class="posture-content">
+          <div class="posture-canvas-wrap">
+            <canvas id="attitudeCanvas" width="120" height="120"></canvas>
+          </div>
+
+          <div class="posture-metrics">
+            <div class="metric-box">
+              <div class="metric-name">Inclinación</div>
+              <div id="valIncl" class="metric-data">0.0°</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-name">Estabilidad (σ)</div>
+              <div id="valEst" class="metric-data">0.00</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-name">Cabeceo</div>
+              <div id="valPitch" class="metric-data">0.0°</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-name">Alabeo</div>
+              <div id="valRoll" class="metric-data">0.0°</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Operación Asistiva y Comandos -->
+      <section class="app-card">
+        <div class="card-header-bar">
+          <div class="card-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            Control Asistivo & Calibración
+          </div>
+        </div>
+
+        <div class="control-actions-grid">
+          <button id="btnCalibrar" class="action-btn" title="Aprende la postura habitual erguida y la altura del suelo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="22" y1="12" x2="18" y2="12"></line>
+              <line x1="6" y1="12" x2="2" y2="12"></line>
+              <line x1="12" y1="6" x2="12" y2="2"></line>
+              <line x1="12" y1="22" x2="12" y2="18"></line>
+            </svg>
+            Calibrar Postura (C)
+          </button>
+
+          <button id="btnMute" class="action-btn" title="Silencia o habilita los avisos sonoros para no saturar al usuario">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            Alternar Audio (M)
+          </button>
+
+          <button id="btnBarrido" class="action-btn" title="Ejecuta un barrido angular situacional en 3 sectores (Izquierda, Frente, Derecha)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+            Explorar Entorno (P)
+          </button>
+
+          <button id="btnReset" class="action-btn" title="Restablece la alerta de caída una vez reincorporado el bastón">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            Reset Alarma (R)
+          </button>
+        </div>
+
+        <!-- Controles Deslizantes de Demostración -->
+        <div id="simPanel" class="simulation-drawer">
+          <div style="font-size: 0.74rem; font-weight: 600; color: var(--color-primary-light);">
+            SIMULACIÓN DE ORIENTACIÓN ESPACIAL (GIROSCOPIO):
+          </div>
+
+          <div class="sim-slider-group">
+            <label for="simYawSlider">Giro del Bastón (Yaw):</label>
+            <input type="range" id="simYawSlider" min="0" max="360" value="0" step="1">
+            <span id="simYawVal" class="slider-readout">0°</span>
+          </div>
+
+          <div class="sim-slider-group">
+            <label for="simInclSlider">Inclinación de Apoyo:</label>
+            <input type="range" id="simInclSlider" min="0" max="75" value="6" step="1">
+            <span id="simInclVal" class="slider-readout">6°</span>
+          </div>
+
+          <div class="sim-slider-group">
+            <label for="simDistSlider">Distancia Obstáculo:</label>
+            <input type="range" id="simDistSlider" min="10" max="250" value="120" step="5">
+            <span id="simDistVal" class="slider-readout">120 cm</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Auditoría de Telemetría -->
+      <section class="app-card" style="padding: 12px 16px;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 6px;">
+          <span>REGISTRO DE TELEMETRÍA:</span>
+          <span id="lblPacketCount" style="font-family: var(--font-mono);">0 tramas</span>
+        </div>
+        <div id="terminalLog" class="audit-terminal">
+          <div class="log-entry primary">[SISTEMA] Interfaz Asistiva Vision Beyond Sight lista.</div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal de Personalización de Logotipo -->
+  <div id="logoModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">Personalizar Logotipo</span>
+        <button id="btnCloseLogoModal" class="modal-close-btn" title="Cerrar ventana">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p style="font-size: 0.82rem; color: var(--text-muted);">
+        Seleccione uno de los logotipos institucionales predeterminados o cargue una imagen personalizada para el encabezado del proyecto.
+      </p>
+
+      <div class="preset-logos-grid">
+        <div class="preset-logo-option selected" data-preset="assistive">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
+            <path d="M7 21v-4a5 5 0 0 1 10 0v4"></path>
+            <path d="M18 15l3 6"></path>
+            <path d="M6 15l-3 6"></path>
+          </svg>
+          <span>Asistivo Oficial</span>
+        </div>
+
+        <div class="preset-logo-option" data-preset="sensor">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 6a6 6 0 0 1 6 6"></path>
+            <path d="M12 10a2 2 0 0 1 2 2"></path>
+            <circle cx="12" cy="12" r="1"></circle>
+          </svg>
+          <span>Sonar Espacial</span>
+        </div>
+
+        <div class="preset-logo-option" data-preset="institution">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18"></path>
+            <path d="M3 7l9-4 9 4"></path>
+            <path d="M4 10h16"></path>
+            <path d="M6 10v7"></path>
+            <path d="M10 10v7"></path>
+            <path d="M14 10v7"></path>
+            <path d="M18 10v7"></path>
+          </svg>
+          <span>Institución / Universidad</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+        <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-main);">O cargar imagen propia (PNG / SVG):</label>
+        <input type="file" id="logoFileInput" accept="image/png, image/svg+xml, image/jpeg" class="form-control" style="font-size: 0.78rem;">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+        <button id="btnResetDefaultLogo" class="btn btn-outline" style="font-size: 0.78rem;">Restablecer por Defecto</button>
+        <button id="btnApplyLogo" class="btn btn-primary" style="font-size: 0.78rem;">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor Flotante de Notificaciones Asistivas (Toast) -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/radar.js?v=2.3"></script>
+</body>
+</html>

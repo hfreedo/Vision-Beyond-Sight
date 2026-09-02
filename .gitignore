@@ -1,0 +1,19 @@
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDEs & OS
+.vscode/
+.idea/
+.codex/
+Thumbs.db
+Desktop.ini
+
+# Zip releases (se suben a la sección Releases de GitHub)
+*.zip
