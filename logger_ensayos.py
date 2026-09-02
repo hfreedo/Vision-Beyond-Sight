@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Logger de banco para Vision Beyond Sight v2.
+"""Logger de ensayos para Vision Beyond Sight v2.
 Captura por USB (115200) las tramas EST y el flujo de depuracion DBG,
 y los vuelca a dos CSV listos para analizar.
 
 Uso:
-    python logger_banco.py --puerto COM3 --baudios 115200 --duracion 300
+    python logger_ensayos.py --puerto COM3 --baudios 115200 --duracion 300
 
 Comandos que envia al inicio:
     D  -> imprime detalle de modos
